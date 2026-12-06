@@ -1,0 +1,45 @@
+@import "tailwindcss";
+html.lenis, html.lenis body { height: auto; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+@theme {
+  --color-burgundy: #790b13; --color-ivory: #fff0dc; --color-wine: #4b080d; --color-crimson: #a43a42;
+  --color-rose: #c88b85; --color-champagne: #e8cba9; --color-void: #240609;
+  --color-almost-white: #fff0dc; --color-steel: #d9b4a3; --color-graphite: #4b080d; --color-lavender-mist: #e8cba9;
+  --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --radius-card: 19.2px;
+  --text-hero: clamp(2.75rem, min(8.4vw, 15vh), 8.25rem); --text-hero--line-height: 0.92; --text-hero--letter-spacing: -0.02em;
+  --text-display: clamp(2.1rem, 4.6vw, 4.5rem); --text-display--line-height: 1.02; --text-display--letter-spacing: -0.01em;
+}
+@layer base {
+  html { background: #240609; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: #240609; color: #fff0dc; font-family: var(--font-sans); font-weight: 400; line-height: 1.6; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+  ::selection { background: #fff0dc; color: #790b13; }
+  :focus-visible { outline: 2px solid #e8cba9; outline-offset: 3px; }
+  [data-tone="light"] :focus-visible { outline-color: #790b13; }
+  input[type=checkbox] { accent-color: #fff0dc; }
+}
+@layer utilities {
+  .h-screen-s { height: 100svh; }
+  .font-display { font-weight: 500; }
+  .sheet { position: relative; margin-top: -3rem; border-radius: 3rem 3rem 0 0; }
+  .label { font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.16em; text-transform: uppercase; }
+}
+.card { background: #790b13; color: #fff0dc; border: 1px solid rgba(255,240,220,.18); border-radius: 19.2px; padding: 24px; }
+@media (min-width: 768px) { .card { padding: 32px; } }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid #fff0dc; background: transparent; color: #fff0dc; border-radius: 999px; padding: 12px 22px; font-size: 15px; cursor: pointer; transition: background .25s, color .25s; }
+.btn:hover:not(:disabled) { background: rgba(255,240,220,.14); }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.btn-primary { background: #fff0dc; color: #790b13; font-weight: 500; }
+.btn-primary:hover:not(:disabled) { background: #e8cba9; }
+.field { width: 100%; background: #4b080d; border: 1px solid rgba(255,240,220,.3); border-radius: 12px; padding: 12px 14px; color: #fff0dc; font: inherit; }
+.field::placeholder { color: rgba(255,240,220,.45); }
+.rule { border-top: 1px solid rgba(255,240,220,.2); }
+body::after { content: ""; position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: .06; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+
+/* Keyboard focus stays visible on the burgundy cards that sit inside ivory sections. */
+[data-tone="light"] .card :focus-visible { outline-color: #e8cba9; }
+.btn { max-width: 100%; text-align: center; overflow-wrap: anywhere; }
+@media (pointer: coarse) { .btn { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }
