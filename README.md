@@ -1,38 +1,182 @@
-# Bitty bits — Your message. Invisible to the eye.
+# Bitty Bits — Your Message. Invisible to the Eye.
 
-Client-side image steganography. Nothing is uploaded; there is no backend.
+**Hide files inside files. Share them without revealing what's inside.**
 
-## Run
+Bitty Bits is a client-side steganography tool that lets you hide messages, images, PDFs, and audio inside other images or PDFs using bit-level manipulation.
+
+No uploads. No backend. Everything happens directly in your browser.
+
+## ✨ Features
+
+- **Image Steganography:** Hide content inside PNG, JPEG, and WebP images using Least Significant Bit (LSB) encoding.
+- **File Embedding:** Hide text, images, and PDFs (up to 25 MB) inside supported carriers.
+- **Audio Steganography:** Upload or record audio in MP3, WAV, M4A, WebM, or OGG formats.
+- **Password Protection:** Encrypt hidden content using AES-256-GCM.
+- **Expiry Control:** Set an optional expiry time for hidden content.
+- **Client-Side Processing:** Files never leave your browser.
+- **Integrity Verification:** Detect accidental payload corruption before extraction.
+
+## ⚙️ How It Works
+
+**Encoding**
+1. Upload a PNG, JPEG, WebP, or PDF carrier.
+2. Select the content you want to hide.
+3. Add an optional password and expiry time.
+4. Click *Hide message*.
+5. Download the generated carrier file.
+
+**Decoding**
+1. Upload the previously generated carrier.
+2. Click *Extract hidden message*.
+3. Enter the password if encryption was enabled.
+4. Retrieve your original content.
+
+## 🧠 Technical Architecture
+
+### 1. Encryption Layer
+
+When password protection is enabled:
+
+- Key derivation: PBKDF2 with SHA-256 (600,000 iterations).
+- Encryption: AES-256-GCM.
+- Salt: 16 bytes.
+- Initialization Vector: 12 bytes.
+- Authentication Tag: 128 bits.
+
+Without a password, a SHA-256 checksum is used to detect accidental corruption. It does not provide protection against deliberate tampering.
+
+### 2. Image Steganography
+
+Uses **Least Significant Bit (LSB) encoding** to embed data into image pixels.
+
+- Processes pixels sequentially in row-major order.
+- Uses RGB channels, one bit per channel.
+- Embeds bits MSB-first.
+- Skips pixels with alpha values other than 255.
+- Preserves the original alpha channel.
+
+Approximate capacity:
+
+`(Opaque Pixels × 3) / 8 − 38 bytes`
+
+### 3. Payload Structure
+
+The binary container uses big-endian encoding:
+
+`PVLT | Version | Flags | Salt | IV | Length | Body`
+
+The first 6 header bytes are used as AES-GCM additional authenticated data.
+
+The decoder validates the magic identifier, version, flags, and payload length before extraction.
+
+### 4. PDF Embedding
+
+PDF carriers use `pdf-lib` to embed the sealed payload as a standard file attachment (`attachment.bin`).
+
+- Existing pages remain untouched.
+- The PDF is re-saved, so its original bytes are not preserved.
+- Attachments may be visible in PDF viewers.
+- Printing or PDF optimization may remove embedded attachments.
+- Encrypted PDFs cannot be used as carriers.
+
+The generated PDF is read back and verified before download.
+
+## 🔐 Encryption vs. Steganography
+
+These are two different concepts:
+
+| Encryption | Steganography |
+|---|---|
+| Makes content unreadable. | Hides the existence of content. |
+| Requires a key or password to decrypt. | Requires an extraction method. |
+| Protects the content. | Conceals the content. |
+
+Bitty Bits combines both to provide an additional layer of privacy.
+
+**Security considerations:**
+- Sequential LSB encoding is not resistant to steganalysis.
+- Password protection is recommended for sensitive content.
+- Recompression, resizing, or screenshots can destroy embedded image payloads.
+- Expiry cannot recall content that has already been extracted or copied.
+- Expiry enforcement depends on the device clock.
+- Unencrypted payloads are checksummed, not authenticated against deliberate modification.
+
+## 🛠️ Tech Stack
+
+- React / TypeScript
+- Vite
+- Vitest
+- Web Crypto API
+- Canvas API
+- pdf-lib
+
+## 🚀 Getting Started
+
+Clone the repository:
+
+```bash
+git clone <repository-url>
+cd bitty-bits
+```
+
+Install dependencies:
+
 ```bash
 npm install
-npm run dev      # http://localhost:5173
-npm test         # unit tests (Vitest, includes real PNG round-trip)
+```
+
+Start the development server:
+
+```bash
+npm run dev
+```
+
+Run unit tests:
+
+```bash
+npm test
+```
+
+Build for production:
+
+```bash
 npm run build
 ```
 
-## Use
-**Encode:** upload PNG/JPEG/WebP → type message → optional password → *Hide message* → download PNG.
-**Decode:** upload the PNG exactly as downloaded → *Extract hidden message* → enter password if asked.
+Development server: `http://localhost:5173`
 
-## Pipeline
-`UTF-8 → (PBKDF2-SHA-256, 600k iters, 16-byte salt → AES-256-GCM, 12-byte IV, 128-bit tag) → container → 1-bit LSB in R,G,B → PNG`
+## 🌐 Deployment
 
-Container (big-endian): `"PVLT"(4) | version(1) | flags(1) | salt(16) | iv(12) | length(4) | body`. The first 6 header bytes are AES-GCM additional data. Unencrypted mode zero-fills salt/iv and appends a SHA-256 checksum (detects accidental damage only, not tampering). The decoder validates magic, version, flags and bounds the length by image capacity before reading.
+Bitty Bits is a single-page application.
 
-Embedding is sequential: row-major pixels, channels R,G,B, MSB-first. Pixels with alpha ≠ 255 are skipped (canvas premultiplication can alter their RGB); alpha is never modified. Capacity ≈ opaque pixels × 3 / 8 bytes minus the 38-byte header.
+- `public/_redirects` and `netlify.toml` configure SPA routing.
+- Other hosting providers need an equivalent rewrite rule directing routes to `index.html`.
+- The application handles invalid routes through its own 404 page.
+- Update the `og:image` URL in `index.html` to an absolute URL after deployment to enable link previews.
 
-## Encryption vs steganography
-Encryption makes content unreadable; steganography hides that content exists. Sequential LSB is **not** resistant to steganalysis — rely on the password. Any re-compression, resize, or screenshot destroys the payload.
+## 📌 Current Limitations
 
-## Not included
-Web Worker offloading, password-derived randomized embedding, and fine-grained component split (Navbar/Hero/etc. live in `App.tsx`).
+- No Web Worker offloading yet.
+- No password-derived randomized embedding positions.
+- PDF attachments are not invisible to viewers that inspect embedded files.
+- Image payloads are vulnerable to transformations such as resizing and recompression.
+- UI components currently live in `App.tsx` rather than being split into individual components.
 
-## v3: audio and expiry
-Hidden content can also be audio (MP3, WAV, M4A, WebM, OGG; upload or record in the browser). An optional expiry time is stored inside the encrypted (or checksummed) body, so it cannot be edited without breaking authentication. Bitty bits refuses to open expired content, but this cannot recall content already extracted or copied, and it trusts the device clock. Unencrypted payloads are only checksummed, so a determined person can rewrite the expiry; use a password for tamper-evidence.
+## 🗺️ Roadmap
 
-## v2: files as hidden content, PDF carriers
-Carriers: PNG/JPEG/WebP (LSB, as above) or PDF. Hidden content: text, an image, or a PDF (up to 25 MB). The sealed envelope is `kind | mime | filename | bytes`, then encrypted or checksummed; container version 2 (version 1 text-only images still decode).
-PDF carriers use no pixel steganography: the same container is added with pdf-lib as a standard embedded file (`attachment.bin`). Pages are untouched, but the file is re-saved (not byte-identical) and the attachment is visible in viewers that list attachments. Printing or optimising the PDF can strip it. Encrypted PDFs cannot be carriers. Output is read back and verified before download.
+Potential improvements:
 
-## Deployment and routing
-This is a single-page app. `public/_redirects` and `netlify.toml` send every path to `index.html`, and the app shows its own 404 page for anything other than the homepage (the host still answers 200 for those paths). Other hosts need the same "rewrite all to index.html" rule. For link previews, change `og:image` in `index.html` to an absolute URL once the site has a domain.
+- Web Worker-based processing.
+- Randomized LSB embedding positions.
+- Improved steganalysis resistance.
+- Better component separation and modular architecture.
+
+## 👨‍💻 Author
+
+**Namit Singh**
+
+Created as an exploration of bit manipulation, cryptography, and digital steganography.
+
+---
+
+**Bitty Bits — Because not everything needs to be visible to be shared.**
