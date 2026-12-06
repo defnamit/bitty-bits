@@ -2,6 +2,12 @@
 
 **Hide files inside files. Share them without revealing what's inside.**
 
+![](screenshots/1.png)
+
+![](screenshots/2.png)
+
+![](screenshots/3.png)
+
 Bitty Bits is a client-side steganography tool that lets you hide messages, images, PDFs, and audio inside other images or PDFs using bit-level manipulation.
 
 No uploads. No backend. Everything happens directly in your browser.
