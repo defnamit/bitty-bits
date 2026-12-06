@@ -1,4 +1,4 @@
-# Bitty Bits — Your Message. Invisible to the Eye.
+# Bitty Bits — Some pixels have a private life.
 
 **Hide files inside files. Share them without revealing what's inside.**
 
