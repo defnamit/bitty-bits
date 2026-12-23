@@ -12,7 +12,7 @@ import {useReducedMotion} from '../hooks/useReducedMotion';
 const CAPS = [
   {w: [0.24, 0.5], tag: 'Step 1 · Pixels', t: 'Every photo is a grid of pixels.', b: 'Each pixel holds three numbers: red, green and blue.'},
   {w: [0.52, 0.76], tag: 'Step 2 · Hide', t: 'Your message rides in the last bit.', b: 'The last bit of each colour value is changed to carry your encrypted data. The value shifts by one level at most.'},
-  {w: [0.8, 1.01], tag: 'Step 3 · Look again', t: 'Nothing visible has changed.', b: 'To anyone else it is just a photograph. Only Bitty bits knows where to look.'},
+  {w: [0.8, 1.01], tag: 'Step 3 · Look again', t: 'Nothing visible has changed.', b: 'To anyone else it is just a photograph. Only Bitty Bits knows where to look.'},
 ];
 
 export function Reveal({onGo}: {onGo: (t: 'encode' | 'decode') => void}) {
@@ -68,7 +68,6 @@ export function Reveal({onGo}: {onGo: (t: 'encode' | 'decode') => void}) {
       if (h !== hud) { hud = h; hudRef.current!.textContent = h; }
       const t = titleRef.current!;
       t.style.opacity = String(1 - range(p, 0.1, 0.2));
-      t.style.pointerEvents = p > 0.15 ? 'none' : '';
       t.style.transform = `translate3d(0,${-range(p, 0.08, 0.2) * 6}vh,0)`;
       hudRef.current!.style.opacity = String(ov);
       CAPS.forEach((c, i) => {
@@ -88,8 +87,8 @@ export function Reveal({onGo}: {onGo: (t: 'encode' | 'decode') => void}) {
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgba(36,6,9,.82),rgba(36,6,9,0)_55%),linear-gradient(to_bottom,rgba(36,6,9,.5),transparent_25%)]" />
         <pre ref={hudRef} aria-hidden="true" className="label absolute top-20 right-4 text-right leading-[1.9] text-ivory/80 sm:right-6 md:right-[3vw]" style={{opacity: 0}} />
         <div ref={titleRef} className="absolute inset-x-0 bottom-[11vh] px-4 sm:px-6 md:px-[3vw]">
-          <h1 className="font-display text-hero max-w-[12ch]">Some pixels have a private life</h1>
-          <p className="mt-5 max-w-[34rem] text-lg text-ivory/85 [@media(max-height:500px)]:hidden">Bitty bits hides an encrypted message, image, PDF or voice message inside an ordinary image or PDF, so only the person you choose can find it. Add a password and an expiry time if you like. Everything happens in your browser.</p>
+          <h1 className="font-display text-hero max-w-[12ch]">Some pixels have its private life</h1>
+          <p className="mt-5 max-w-[34rem] text-lg text-ivory/85">Bitty Bits hides an encrypted message, image or PDF inside an ordinary image or PDF, so only the person you choose can find it. Everything happens in your browser.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <button className="btn btn-primary" onClick={() => onGo('encode')}>Hide a message</button>
             <button className="btn" onClick={() => onGo('decode')}>Extract a message</button>

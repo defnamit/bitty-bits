@@ -2,15 +2,13 @@ import type { PDFDocument } from 'pdf-lib';
 import { PVError } from '../utils/binaryUtils';
 import { MAGIC } from '../utils/constants';
 // pdf-lib is large, so it is only fetched when a PDF is actually used.
-const lib = () => import('pdf-lib').catch(() => { throw new PVError('The PDF component could not be loaded. Check your connection and try again.'); });
+const lib = () => import('pdf-lib');
 async function load(bytes: Uint8Array) {
   const { PDFDocument } = await lib();
-  let doc: PDFDocument;
-  try { doc = await PDFDocument.load(bytes, { updateMetadata: false }); if (doc.getPageCount() < 1) throw new Error('empty'); }
+  try { return await PDFDocument.load(bytes, { updateMetadata: false }); }
   catch (e) { throw new PVError(/encrypt/i.test(String(e)) ? 'This PDF is password-protected and cannot be used.' : 'This PDF could not be read. It may be corrupt.'); }
-  return doc;
 }
-/** Finds the Bitty bits container among the PDF's embedded-file streams (identified by its PVLT marker). */
+/** Finds the Bitty Bits container among the PDF's embedded-file streams (identified by its PVLT marker). */
 async function find(doc: PDFDocument): Promise<Uint8Array | null> {
   const { PDFName, PDFRawStream, decodePDFRawStream } = await lib();
   for (const [, obj] of doc.context.enumerateIndirectObjects()) {
@@ -22,10 +20,9 @@ async function find(doc: PDFDocument): Promise<Uint8Array | null> {
 /** Attaches the container as a standard embedded file. Pages and appearance are untouched; the file is verified by reading it back. */
 export async function attachToPdf(carrier: Uint8Array, container: Uint8Array): Promise<Uint8Array> {
   const doc = await load(carrier);
-  if (await find(doc)) throw new PVError('This PDF already contains a Bitty bits payload. Use a different PDF.');
-  let out: Uint8Array;
-  try { await doc.attach(container, 'attachment.bin', { mimeType: 'application/octet-stream' }); out = await doc.save(); }
-  catch { throw new PVError('This PDF could not be modified. It may be corrupt.'); }
+  if (await find(doc)) throw new PVError('This PDF already contains a Bitty Bits payload. Use a different PDF.');
+  await doc.attach(container, 'attachment.bin', { mimeType: 'application/octet-stream' });
+  const out = await doc.save();
   const back = await find(await load(out));
   if (!back || back.length !== container.length || back.some((b, i) => b !== container[i])) throw new PVError('Verification failed: the payload could not be read back from the new PDF.');
   return out;

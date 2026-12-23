@@ -9,7 +9,7 @@ html.lenis, html.lenis body { height: auto; }
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
   --font-display: 'Cormorant Garamond', Georgia, serif;
   --radius-card: 19.2px;
-  --text-hero: clamp(2.75rem, min(8.4vw, 15vh), 8.25rem); --text-hero--line-height: 0.92; --text-hero--letter-spacing: -0.02em;
+  --text-hero: clamp(2.75rem, 8.4vw, 8.25rem); --text-hero--line-height: 0.92; --text-hero--letter-spacing: -0.02em;
   --text-display: clamp(2.1rem, 4.6vw, 4.5rem); --text-display--line-height: 1.02; --text-display--letter-spacing: -0.01em;
 }
 @layer base {
@@ -38,8 +38,24 @@ html.lenis, html.lenis body { height: auto; }
 .rule { border-top: 1px solid rgba(255,240,220,.2); }
 body::after { content: ""; position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: .06; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
 
-/* Keyboard focus stays visible on the burgundy cards that sit inside ivory sections. */
-[data-tone="light"] .card :focus-visible { outline-color: #e8cba9; }
-.btn { max-width: 100%; text-align: center; overflow-wrap: anywhere; }
-@media (pointer: coarse) { .btn { min-height: 44px; } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }
+/* Small screens and touch. Desktop with a mouse is unaffected. */
+header { padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+footer { padding-bottom: calc(2rem + env(safe-area-inset-bottom)) !important; }
+@media (pointer: coarse), (max-width: 767px) {
+  .btn, button, [role="tab"], header a, footer a { min-height: 44px; }
+  footer a { display: inline-flex; align-items: center; }
+  button[aria-label="Remove file"] { min-width: 44px; }
+  button[aria-label="Toggle password visibility"] { top: 3px; right: 2px; min-width: 44px; display: flex; align-items: center; justify-content: center; }
+  label:has(input[type="checkbox"]) { min-height: 44px; }
+  input[type="checkbox"] { width: 20px; height: 20px; flex-shrink: 0; }
+  .field { font-size: 16px; scroll-margin-block: 6rem; }
+}
+@media (max-width: 767px) { #path svg text { font-size: 34px; letter-spacing: 0; } }
+/* phones held sideways */
+@media (max-height: 500px) {
+  #top h1 { font-size: 2.25rem; }
+  #top h1 + p { margin-top: .5rem; font-size: .875rem; }
+  #top h1 ~ div { margin-top: .75rem; }
+  #how h2, #path h2 { font-size: 1.5rem; }
+  #path svg { max-height: 30svh; }
+}

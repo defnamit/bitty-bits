@@ -1,9 +1,9 @@
 import type { DecodeResult, Pixels } from '../types';
-import { ExpiredError, PVError, PasswordRequired, aadOf, parseHeader } from '../utils/binaryUtils';
+import { PVError, PasswordRequired, aadOf, parseHeader } from '../utils/binaryUtils';
 import { BAD_PASSWORD, CHECKSUM, GCM_TAG, HEADER_SIZE } from '../utils/constants';
 import { decrypt } from './encryption';
 import { extractFromPdf } from './pdf';
-import { clock, unpack } from './payload';
+import { unpack } from './payload';
 import { capacityBits, extract } from './steganography';
 type Status = (s: string) => void | Promise<void>;
 const utf8 = (b: Uint8Array) => { try { return new TextDecoder('utf-8', { fatal: true }).decode(b); } catch { throw new PVError('The extracted data is not valid UTF-8 text.'); } };
@@ -23,10 +23,8 @@ export async function openContainer(c: Uint8Array, password?: string, onStatus?:
     if (sum.some((b, i) => b !== body[plain.length + i])) throw new PVError('Checksum mismatch. The file appears to be corrupted.');
   }
   if (h.version === 1) return { kind: 'text', text: utf8(plain), encrypted: h.encrypted };
-  const u = unpack(plain, h.version);
-  // The expiry sits inside the authenticated body: it cannot be edited without breaking the tag or checksum.
-  if (u.expires && u.expires <= clock.now()) throw new ExpiredError(u.expires);
-  return u.kind === 'text' ? { kind: 'text', text: utf8(u.data), encrypted: h.encrypted, expires: u.expires } : { kind: u.kind, name: u.name, mime: u.mime, data: u.data, encrypted: h.encrypted, expires: u.expires };
+  const u = unpack(plain);
+  return u.kind === 'text' ? { kind: 'text', text: utf8(u.data), encrypted: h.encrypted } : { kind: u.kind, name: u.name, mime: u.mime, data: u.data, encrypted: h.encrypted };
 }
 export async function decodeMessage(img: Pixels, password?: string, onStatus?: Status): Promise<DecodeResult> {
   await onStatus?.('Searching for payload');

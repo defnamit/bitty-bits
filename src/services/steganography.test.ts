@@ -12,7 +12,7 @@ function makeImg(w = 64, h = 64): Pixels {
   return { data, width: w, height: h };
 }
 const roundTrip = async (m: string, pw?: string) => decodeMessage((await encodeMessage(makeImg(), m, pw)).pixels, pw);
-describe('Bitty bits', () => {
+describe('Bitty Bits', () => {
   it('short English', async () => expect((await roundTrip('Meet me at 6 PM.')).text).toBe('Meet me at 6 PM.'));
   it('multiline', async () => expect((await roundTrip('a\nb\r\nc')).text).toBe('a\nb\r\nc'));
   it('unicode + emoji', async () => expect((await roundTrip('héllo 世界 🔐👍🏽')).text).toBe('héllo 世界 🔐👍🏽'));
